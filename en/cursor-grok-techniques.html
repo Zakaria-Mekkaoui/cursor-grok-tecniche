@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursor and Grok Techniques — Practical Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0a0e14;
+      color: #e6edf3;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: #58a6ff; }
+    .hero {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 64px 24px 40px;
+      border-bottom: 1px solid #21262d;
+    }
+    .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #8b949e;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(32px, 8vw, 52px); font-weight: 700; line-height: 1.1; }
+    h1 span { color: #3fb950; }
+    .lead { margin-top: 20px; color: #8b949e; max-width: 560px; font-size: 15px; }
+    .meta {
+      margin-top: 28px;
+      display: flex; gap: 24px; flex-wrap: wrap;
+      font-size: 13px; color: #8b949e;
+    }
+    .meta strong { color: #e6edf3; display: block; font-size: 22px; }
+    .disclaimer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(10, 14, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #21262d;
+      padding: 12px 24px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+      max-width: 800px; margin: 0 auto;
+    }
+    .pill {
+      padding: 6px 12px; border-radius: 20px;
+      border: 1px solid #30363d; background: transparent;
+      color: #8b949e; font-size: 11px; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .pill:hover, .pill.active { border-color: #3fb950; color: #3fb950; }
+    main { max-width: 800px; margin: 0 auto; padding: 40px 24px 80px; }
+    .section { margin-bottom: 48px; scroll-margin-top: 72px; }
+    .section h2 {
+      font-size: 20px; margin-bottom: 16px; padding-bottom: 12px;
+      border-bottom: 1px solid #21262d; color: #e6edf3;
+    }
+    .card {
+      background: #161b22; border: 1px solid #21262d;
+      border-radius: 10px; margin-bottom: 10px; overflow: hidden;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #30363d; }
+    .card.open { border-color: #388bfd44; }
+    .card-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; user-select: none;
+    }
+    .num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: #484f58; min-width: 26px;
+    }
+    .card-title { flex: 1; font-weight: 600; font-size: 14px; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; padding: 3px 8px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .tag-cursor { background: #388bfd22; color: #58a6ff; }
+    .tag-grok { background: #3fb95022; color: #3fb950; }
+    .tag-both { background: #d2992222; color: #e3b341; }
+    .arrow { color: #484f58; font-size: 11px; transition: transform 0.2s; }
+    .card.open .arrow { transform: rotate(180deg); }
+    .card-body {
+      display: none; padding: 0 18px 16px 56px;
+      font-size: 13.5px; color: #8b949e; line-height: 1.75;
+    }
+    .card.open .card-body { display: block; }
+    .source {
+      margin-top: 10px; font-size: 11px;
+      font-family: 'JetBrains Mono', monospace; color: #484f58;
+    }
+    footer {
+      text-align: center; padding: 32px 24px;
+      font-size: 12px; color: #484f58; border-top: 1px solid #21262d;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="label">Official documentation</div>
+    <h1>Techniques for working better with <span>Cursor and Grok</span></h1>
+    <p class="lead">Forty-eight techniques organized in twelve modules, based exclusively on the official documentation for Cursor and Grok Build. No unverifiable claims: only concrete workflows you can apply right away.</p>
+    <div class="meta">
+      <div><strong>48</strong>48</div>
+      <div><strong>12</strong>12</div>
+      <div><strong>2026</strong>Official sources</div>
+    </div>
+    <div class="disclaimer">This guide is not affiliated with or endorsed by Anysphere (Cursor) or xAI (Grok). The information comes exclusively from the official documentation published at cursor.com/docs and the Grok Build documentation. Always verify the current versions of the products.</div>
+  </header>
+  <nav id="nav"><button class="pill" onclick="scrollTo('plan', this)">Plan Mode</button><button class="pill" onclick="scrollTo('rules', this)">Rules</button><button class="pill" onclick="scrollTo('sessions', this)">Sessions</button><button class="pill" onclick="scrollTo('cursor-agent', this)">Cursor Agent</button><button class="pill" onclick="scrollTo('grok-cmd', this)">Grok Commands</button><button class="pill" onclick="scrollTo('skills', this)">Skills</button><button class="pill" onclick="scrollTo('subagents', this)">Subagents</button><button class="pill" onclick="scrollTo('memory', this)">Memory</button><button class="pill" onclick="scrollTo('extensions', this)">MCP</button><button class="pill" onclick="scrollTo('workflow', this)">Workflow</button><button class="pill" onclick="scrollTo('verify', this)">Verification</button><button class="pill" onclick="scrollTo('team', this)">Team</button></nav>
+  <main><section class="section" id="plan"><h2>Plan Mode — Plan before you code</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">01</span>
+    <span class="card-title">Activate Plan Mode in Cursor with Shift+Tab</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In Cursor Agent, press Shift+Tab to switch to Plan mode. The agent analyzes the project context, asks clarifying questions if needed, and produces a structured plan before modifying any files. Use this mode for complex tasks that touch multiple files or require architectural decisions.
+    <div class="source">↳ Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">02</span>
+    <span class="card-title">Save the plan to the workspace</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    By default, Cursor saves plans in the home directory. Use "Save to workspace" to move the plan into the project: that way it stays in git, can be shared with the team, and consulted in later sessions. A plan in the workspace avoids starting from scratch on long tasks.
+    <div class="source">↳ Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">03</span>
+    <span class="card-title">Use /plan and Shift+Tab in Grok</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In Grok Build, the /plan command starts a dedicated planning session. Alternatively, Shift+Tab activates the same mode from the interface. Grok explores the repository, identifies relevant files, and proposes a plan with ordered steps before making changes. Confirm or edit the plan before proceeding to implementation.
+    <div class="source">↳ Grok Build — 19-plan-mode.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">04</span>
+    <span class="card-title">When to skip planning</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    You do not need Plan Mode for small fixes: typos, variable renames, adding a single test, or changing one line. In those cases, switch directly to Agent mode to save time. Planning makes sense when the task involves more than two files, requires design choices, or has non-obvious dependencies between components.
+    <div class="source">↳ Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)</div>
+  </div>
+</div></section><section class="section" id="rules"><h2>Rules and context — Guide agent behavior</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">05</span>
+    <span class="card-title">.mdc rules in Cursor</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Cursor supports rule files in .mdc format in the .cursor/rules/ folder. Each file defines persistent instructions: coding conventions, patterns to follow, files to avoid. You can set when a rule applies (always, auto-attach for glob patterns, agent-requested). Rules reduce the need to repeat the same instructions in every session.
+    <div class="source">↳ Cursor Docs — Rules (cursor.com/docs/context/rules)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">06</span>
+    <span class="card-title">Nested AGENTS.md in Cursor</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In addition to .mdc rules, you can create AGENTS.md files in project subfolders. Cursor discovers them automatically and applies the instructions to the context of the matching directory. An AGENTS.md in src/api/ provides rules specific to that area without polluting the rest of the repository.
+    <div class="source">↳ Cursor Docs — Rules (cursor.com/docs/context/rules)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">07</span>
+    <span class="card-title">Automatic AGENTS.md discovery in Grok</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Grok Build looks for AGENTS.md files by walking up from the working directory toward the project root. Each file found is loaded as persistent context for the session. Write clear instructions: tech stack, naming conventions, build and test commands, and architectural constraints the agent must respect.
+    <div class="source">↳ Grok Build — 12-project-rules.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">08</span>
+    <span class="card-title">Precedence of deeper rules</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    When multiple AGENTS.md files or .mdc rules overlap, the more specific rule wins: the one in the deepest path relative to the file you are working on. An AGENTS.md in frontend/components/ takes precedence over the one in frontend/ and the one in the root. Use this hierarchy for general rules at the top and specific rules below.
+    <div class="source">↳ Grok Build — 12-project-rules.md</div>
+  </div>
+</div></section><section class="section" id="sessions"><h2>Sessions — Manage conversations and state</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">09</span>
+    <span class="card-title">Start a clean session with /new</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    The /new command starts a completely new conversation, without the accumulated context from the previous session. Use it when you change tasks, move to a different module in the project, or notice that prior context is confusing the agent's responses. Remember that /new does not delete modified files: only the conversation history.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">10</span>
+    <span class="card-title">Compress context with /compact</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /compact summarizes the current conversation into a denser format, freeing space in the context without losing key decisions. Useful in long sessions where you have already defined architecture and requirements but the conversation buffer is nearing its limit. After /compact, verify that critical points are still present in the summary.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">11</span>
+    <span class="card-title">Resume previous sessions with /resume</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /resume lists saved sessions and lets you continue from where you left off. Each session keeps the conversational context and work state. Before /resume, make sure files on disk reflect the expected state: if you edited files manually outside Grok, there may be discrepancies.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">12</span>
+    <span class="card-title">Cursor checkpoints vs Git</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Cursor creates automatic checkpoints during Agent sessions, letting you restore the state before the agent's changes. Checkpoints are local to the session and do not replace Git: they have no commit message, branch, or shared history. For important changes, still make regular Git commits as a permanent backup and for team work.
+    <div class="source">↳ Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)</div>
+  </div>
+</div></section><section class="section" id="cursor-agent"><h2>Cursor Agent — Interaction and context</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">13</span>
+    <span class="card-title">Open Agent with Cmd+I (Ctrl+I)</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Cmd+I (Ctrl+I on Windows/Linux) opens Cursor's Agent panel. From there you can describe tasks in natural language, attach context with @, and follow execution in real time. Agent can read files, modify them, run commands in the terminal, and search the codebase. It is the main mode for tasks that require multi-step actions.
+    <div class="source">↳ Cursor Docs — Agent (cursor.com/docs/agent/overview)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">14</span>
+    <span class="card-title">Reference files with @</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In the Agent prompt, use @ followed by the file, folder, or symbol name to include it explicitly in context. @src/auth/login.ts adds that file; @src/components/ includes the entire folder. Explicit context is more reliable than semantic search alone: it tells the agent exactly which files are relevant to the task.
+    <div class="source">↳ Cursor Docs — @ Mentions (cursor.com/docs/context/mentions)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">15</span>
+    <span class="card-title">Message queue: Enter vs Cmd+Enter</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    While Agent is working, you can queue additional instructions. Enter sends a message that runs right after the current step, potentially interrupting the planned flow. Cmd+Enter (Ctrl+Enter) queues the message without interrupting: it will be processed when the current task finishes. Use Cmd+Enter for notes and non-urgent corrections.
+    <div class="source">↳ Cursor Docs — Agent (cursor.com/docs/agent/overview)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">16</span>
+    <span class="card-title">Semantic search in the codebase</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Cursor Agent uses semantic indexing to find relevant code even without an exact text match. You can ask "where is user input validated?" and the agent will search by meaning, not just keywords. For better results, combine semantic search with explicit @ references to files you already know.
+    <div class="source">↳ Cursor Docs — Semantic Search (cursor.com/docs/context/semantic-search)</div>
+  </div>
+</div></section><section class="section" id="grok-cmd"><h2>Grok Commands — Session control</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">17</span>
+    <span class="card-title">Inspect context with /context</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /context shows which files, rules, and skills are currently loaded in the session, along with an estimate of context usage. Use it when responses seem to ignore parts of the project or when you want to understand why a file is not being considered. If context is saturated, consider /compact or /new to free space.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">18</span>
+    <span class="card-title">Explore alternatives with /fork</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /fork creates a copy of the current session from the current point, preserving context but letting you explore a different approach without losing the original thread. Useful for comparing two architectural solutions: fork, try the alternative, then return to the original session if it does not convince you.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">19</span>
+    <span class="card-title">Undo changes with /rewind</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /rewind restores workspace files to the state before a specific agent action. Unlike /compact, which compresses the conversation, /rewind actually undoes changes on disk. Use it when the agent applied unwanted changes and you prefer to restart from a known point rather than fix things manually.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">20</span>
+    <span class="card-title">Choose model and effort with /model and /effort</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /model lets you change the active LLM model for the session. /effort adjusts the reasoning level (low, medium, high): high effort produces deeper analysis but consumes more context and time. For complex refactoring use high effort; for mechanical, repetitive changes, low effort is enough and faster.
+    <div class="source">↳ Grok Build — 04-slash-commands.md</div>
+  </div>
+</div></section><section class="section" id="skills"><h2>Skills — Reusable capabilities</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">21</span>
+    <span class="card-title">Structure of a SKILL.md file</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    A skill is defined by a SKILL.md file with YAML frontmatter (name, description, scope) and a Markdown body with operational instructions. The skill describes a complete workflow: when to use it, which steps to follow, which tools to invoke. Skills live in .grok/skills/ at the project or user level and are loaded automatically if in the correct scope.
+    <div class="source">↳ Grok Build — 08-skills.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">22</span>
+    <span class="card-title">Skill scopes: user, project, workspace</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Skills have three scope levels. User: available in all of the user's projects. Project: limited to the current repository. Workspace: limited to a specific subfolder. Define the scope in the SKILL.md frontmatter. A deploy skill belongs at project level; one for formatting commit messages can be user-level.
+    <div class="source">↳ Grok Build — 08-skills.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">23</span>
+    <span class="card-title">Create skills with /create-skill</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /create-skill starts a guided flow to generate a new SKILL.md from a natural-language description. Describe the workflow you want to automate: the agent proposes structure, steps, and metadata. Review the result, adjust the instructions, and save. Created skills can be invoked in later sessions.
+    <div class="source">↳ Grok Build — 08-skills.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">24</span>
+    <span class="card-title">User-invocable skills</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Skills with user-invocable: true in the frontmatter can be called directly by the user by name, like a slash command. Non-invocable skills are used only by the agent when it recognizes that the context matches the skill description. Use user-invocable for workflows you launch explicitly.
+    <div class="source">↳ Grok Build — 08-skills.md</div>
+  </div>
+</div></section><section class="section" id="subagents"><h2>Subagents — Delegation and parallelism</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">25</span>
+    <span class="card-title">Explore and plan types</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Grok supports specialized subagents by task type. Explore: navigate the codebase, gather information, and produce reports without modifying files. Plan: analyze requirements and generate structured plans. The main agent delegates to these subagents when broad exploration or planning is needed without polluting the main session context.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">26</span>
+    <span class="card-title">Capability modes</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Each subagent operates in a capability mode that limits allowed actions: read-only for exploration, write for implementation, shell for running commands. Defining restricted capabilities prevents an exploration subagent from accidentally modifying files. The main agent specifies the capability based on the type of delegation.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">27</span>
+    <span class="card-title">Isolation with worktree</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Subagents can operate in a separate git worktree, isolating changes from the main branch until they are integrated. This lets you run tasks in parallel without file conflicts. When finished, worktree changes are reviewed and merged. Useful for independent features or experiments that should not block main work.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">28</span>
+    <span class="card-title">Resume subagents with resume_from</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    If a subagent is interrupted or fails, the resume_from parameter lets you resume execution from the interruption point instead of starting over. The subagent restores its internal context and continues the delegated task. It reduces the cost of partial failures on long explorations or multi-step implementations.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div></section><section class="section" id="memory"><h2>Memory — Persistent context across sessions</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">29</span>
+    <span class="card-title">Grok experimental memory</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Grok offers an experimental memory feature that keeps information across different sessions: preferences, architectural decisions, project facts. Memory is opt-in and evolving. It does not replace AGENTS.md or skills: it complements them for details that emerge during work and that you want to find in future sessions.
+    <div class="source">↳ Grok Build — 13-memory.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">30</span>
+    <span class="card-title">Save and clear with /remember and /flush</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /remember explicitly saves information in Grok's persistent memory. Example: '/remember The project uses PostgreSQL 16, not MySQL'. /flush clears all accumulated memory. Use /remember for stable decisions; avoid storing temporary state that changes often. Use /flush when you change projects or memory contains outdated information.
+    <div class="source">↳ Grok Build — 13-memory.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">31</span>
+    <span class="card-title">Cursor rules as persistent context</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In Cursor, .mdc rules and AGENTS.md files act as structured, versionable memory in the repository. Unlike Grok's conversational memory, Cursor rules are text files under Git: traceable, reviewable by the team, and shareable. For information that should apply to everyone, prefer rules in the repo over individual memory.
+    <div class="source">↳ Cursor Docs — Rules (cursor.com/docs/context/rules)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">32</span>
+    <span class="card-title">When not to use automatic memory</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Avoid relying on memory for information that changes frequently: dependency versions, active branch, PR status. This data becomes obsolete quickly and can mislead the agent. For volatile information, reference up-to-date configuration files (package.json, .env.example) or instruct the agent to verify the current state.
+    <div class="source">↳ Grok Build — 13-memory.md</div>
+  </div>
+</div></section><section class="section" id="extensions"><h2>MCP and extensions — Expand capabilities</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">33</span>
+    <span class="card-title">Manage MCP servers with /mcps</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /mcps lists configured MCP (Model Context Protocol) servers and their status. MCP lets Grok interact with external tools: databases, APIs, browsers, ticketing systems. Each server exposes tools the agent can invoke during execution. Verify that required servers are active before tasks that depend on external integrations.
+    <div class="source">↳ Grok Build — 07-mcp-servers.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">34</span>
+    <span class="card-title">Automations with /hooks</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /hooks manages hooks that trigger on specific events: before a file edit, after a commit, at session start. Hooks run user-defined scripts or commands. Example: a pre-edit hook that runs the linter, or a post-commit hook that updates documentation. Automate repetitive checks without remembering them every session.
+    <div class="source">↳ Grok Build — 10-hooks.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">35</span>
+    <span class="card-title">Extend with /plugins</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    /plugins shows installed plugins that add commands, skills, or integrations to Grok Build. Plugins can provide predefined workflows for specific frameworks, cloud service connectors, or project templates. Install only plugins from trusted sources and verify what they access in your filesystem and network.
+    <div class="source">↳ Grok Build — 09-plugins.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">36</span>
+    <span class="card-title">Team rules in Cursor</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Cursor supports team-level rules, distributed by the organization administrator to all members. Team rules combine with personal and project rules, with precedence defined by the documentation. For teams using Cursor, centralize shared conventions (style, security, review) in team rules instead of duplicating them in every repository.
+    <div class="source">↳ Cursor Docs — Team Rules (cursor.com/docs/context/rules)</div>
+  </div>
+</div></section><section class="section" id="workflow"><h2>Workflow — Effective work patterns</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">37</span>
+    <span class="card-title">Incremental, verifiable tasks</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Break large work into small steps, each with a verifiable outcome. Instead of "implement authentication", ask first for the data model, then the login endpoint, then the tests. Each step produces a reviewable diff. If a step fails, the correction cost is minimal compared to redoing a monolithic implementation.
+    <div class="source">↳ Cursor Docs — Best Practices (cursor.com/docs/agent/overview)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">38</span>
+    <span class="card-title">Provide reference files</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    When you ask the agent to follow an existing pattern, explicitly point to the model file. "Implement UserService following the same pattern as OrderService in src/services/order.ts". The agent analyzes the reference file and replicates structure, naming, and conventions. Without an explicit reference, the agent may invent a pattern inconsistent with the codebase.
+    <div class="source">↳ Cursor Docs — @ Mentions (cursor.com/docs/context/mentions)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">39</span>
+    <span class="card-title">Paste complete errors</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    When asking to fix an error, paste the full output: stack trace, message, file, and line. Do not paraphrase "there is a type error in file X". The agent needs the exact context to diagnose: truncated messages lead to wrong fixes or useless repeated attempts. Also include the command that produced the error.
+    <div class="source">↳ Cursor Docs — Best Practices (cursor.com/docs/agent/overview)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">40</span>
+    <span class="card-title">Review every diff before accepting</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Do not accept changes in bulk without reading the diff. Check: correct files modified, no accidental removals, no hardcoded secrets, logic consistent with the task. In Cursor, use the integrated diff view. In Grok, ask for a summary of changes if the diff is too large. Human review remains the final quality gate.
+    <div class="source">↳ Cursor Docs — Agent (cursor.com/docs/agent/overview)</div>
+  </div>
+</div></section><section class="section" id="verify"><h2>Verification — Validate agent work</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">41</span>
+    <span class="card-title">Run tests after every change</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    After the agent modifies code, explicitly ask it to run the relevant tests. "Run the tests in src/auth/ and verify they pass". Do not assume the agent tests automatically: specify which tests to run. If tests fail, paste the full output and ask for a fix. The modify-test-fix cycle is the fundamental quality control.
+    <div class="source">↳ Cursor Docs — Agent (cursor.com/docs/agent/overview)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">42</span>
+    <span class="card-title">Git commits as checkpoints</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Before risky or experimental tasks, create a Git commit with the current working state. If the agent introduces regressions, you can go back with git checkout or git revert. Cursor checkpoints are useful for the session, but Git is the only permanent, shareable checkpoint. Get the agent used to working on dedicated branches for complex features.
+    <div class="source">↳ Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">43</span>
+    <span class="card-title">check-work skill for structured verification</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Grok includes the check-work skill, which runs a structured verification of completed work: lint, tests, build, consistency with project rules. Invoke it by skill name at the end of a task. It produces a report with issues found and suggestions. It does not replace human review, but catches mechanical errors you might miss.
+    <div class="source">↳ Grok Build — 08-skills.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">44</span>
+    <span class="card-title">Restore Cursor checkpoints</span>
+    <span class="tag tag-cursor">Cursor</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    If the agent's changes make things worse, use checkpoint restore in the Agent session timeline. Each checkpoint corresponds to a previous state of files modified by the agent. Select the desired point and restore. For changes already committed in Git, use git log and git revert instead. Cursor checkpoints do not cover your manual edits.
+    <div class="source">↳ Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)</div>
+  </div>
+</div></section><section class="section" id="team"><h2>Multi-agent team — Coordination and parallelism</h2><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">45</span>
+    <span class="card-title">Coordination via AGENTS.md</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    In projects with multiple people (or multiple agents), use AGENTS.md in the root to define roles, conventions, and boundaries between modules. Specify which folders belong to which area, which commands to use for build and test, and how to handle conflicts. A clear AGENTS.md reduces the risk that different agents apply contradictory conventions to the same code.
+    <div class="source">↳ Grok Build — 12-project-rules.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">46</span>
+    <span class="card-title">Parallel sessions on different areas</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    You can open separate sessions on independent project modules: one on frontend, one on backend, one on infrastructure. Each session has its own context and local AGENTS.md. Watch out for shared files (types, DB schema, API contract): editing them in parallel creates conflicts. Coordinate changes at module boundaries sequentially, not in parallel.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">47</span>
+    <span class="card-title">Task pane with Ctrl+B in Grok</span>
+    <span class="tag tag-grok">Grok</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Ctrl+B opens the Grok Build task pane, which shows tasks delegated to subagents and their progress. Monitor running tasks, check which are complete and which are blocked. The task pane is the central control point when you have multiple subagents active at once on different parts of the project.
+    <div class="source">↳ Grok Build — 16-subagents.md</div>
+  </div>
+</div><div class="card" onclick="toggleCard(this)">
+  <div class="card-head">
+    <span class="num">48</span>
+    <span class="card-title">Folders with dedicated scope</span>
+    <span class="tag tag-both">Both</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="card-body">
+    Organize the repository with folders that have their own AGENTS.md and rules: frontend/AGENTS.md, backend/AGENTS.md, infra/AGENTS.md. When an agent works in a folder, it inherits the more specific rules. This lets different teams (or different agents) operate with conventions appropriate to their domain without interference.
+    <div class="source">↳ Grok Build — 12-project-rules.md</div>
+  </div>
+</div></section></main>
+  <footer>
+    <p>Zakaria Mekkaoui</p>
+    <p style="margin-top:8px"><a href="../SOURCES.md">Cursor Docs (cursor.com/docs) · Grok Build Docs</a></p>
+  </footer>
+  <script>
+    function toggleCard(el) { el.classList.toggle('open'); }
+    function scrollTo(id, btn) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

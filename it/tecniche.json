@@ -1,0 +1,437 @@
+{
+  "meta": {
+    "title": "Tecniche Cursor e Grok — Guida pratica",
+    "hero_label": "Documentazione ufficiale",
+    "hero_title": "Tecniche per lavorare meglio con",
+    "hero_highlight": "Cursor e Grok",
+    "hero_lead": "Quarantotto tecniche organizzate in dodici moduli, basate esclusivamente sulla documentazione ufficiale di Cursor e Grok Build. Nessuna affermazione non verificabile: solo flussi di lavoro concreti che puoi applicare subito.",
+    "meta_techniques": "48",
+    "meta_modules": "12",
+    "meta_verified": "Fonti ufficiali",
+    "disclaimer": "Questa guida non è affiliata né approvata da Anysphere (Cursor) o xAI (Grok). Le informazioni provengono esclusivamente dalla documentazione ufficiale pubblicata su cursor.com/docs e dalla documentazione Grok Build. Verifica sempre le versioni correnti dei prodotti.",
+    "footer_author": "Zakaria Mekkaoui",
+    "footer_sources": "Cursor Docs (cursor.com/docs) · Grok Build Docs"
+  },
+  "sections": [
+    {
+      "id": "plan",
+      "nav": "Plan Mode",
+      "title": "Plan Mode — Pianificare prima di codificare",
+      "techniques": [
+        {
+          "id": "plan-cursor-shift-tab",
+          "title": "Attivare Plan Mode in Cursor con Shift+Tab",
+          "tool": "Cursor",
+          "body": "In Cursor Agent, premi Shift+Tab per passare alla modalità Plan. L'agente analizza il contesto del progetto, formula domande di chiarimento se necessario e produce un piano strutturato prima di modificare qualsiasi file. Usa questa modalità per task complessi che toccano più file o richiedono decisioni architetturali.",
+          "source": "Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)"
+        },
+        {
+          "id": "plan-cursor-save-workspace",
+          "title": "Salvare il piano nel workspace",
+          "tool": "Cursor",
+          "body": "Per default Cursor salva i piani nella home directory. Usa «Save to workspace» per spostare il piano nel progetto: così resta in git, condivisibile col team e consultabile nelle sessioni successive. Un piano nel workspace evita di ripartire da zero su task lunghi.",
+          "source": "Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)"
+        },
+        {
+          "id": "plan-grok-slash-plan",
+          "title": "Usare /plan e Shift+Tab in Grok",
+          "tool": "Grok",
+          "body": "In Grok Build, il comando /plan avvia una sessione di pianificazione dedicata. In alternativa, Shift+Tab attiva la stessa modalità dall'interfaccia. Grok esplora il repository, identifica i file rilevanti e propone un piano con passi ordinati prima di eseguire modifiche. Conferma o modifica il piano prima di procedere all'implementazione.",
+          "source": "Grok Build — 19-plan-mode.md"
+        },
+        {
+          "id": "plan-when-skip",
+          "title": "Quando saltare la pianificazione",
+          "tool": "Entrambi",
+          "body": "Non serve Plan Mode per correzioni puntuali: typo, rename di variabile, aggiunta di un test singolo o modifica di una riga. In questi casi passa direttamente alla modalità Agent per risparmiare tempo. La pianificazione ha senso quando il task coinvolge più di due file, richiede scelte di design o ha dipendenze non ovvie tra componenti.",
+          "source": "Cursor Docs — Plan Mode (cursor.com/docs/agent/modes)"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "nav": "Regole",
+      "title": "Regole e contesto — Guidare il comportamento dell'agente",
+      "techniques": [
+        {
+          "id": "rules-cursor-mdc",
+          "title": "Regole .mdc in Cursor",
+          "tool": "Cursor",
+          "body": "Cursor supporta file di regole in formato .mdc nella cartella .cursor/rules/. Ogni file definisce istruzioni persistenti: convenzioni di codice, pattern da seguire, file da evitare. Puoi impostare quando una regola si applica (always, auto-attach per glob pattern, agent-requested). Le regole riducono la necessità di ripetere le stesse istruzioni a ogni sessione.",
+          "source": "Cursor Docs — Rules (cursor.com/docs/context/rules)"
+        },
+        {
+          "id": "rules-agents-md-cursor",
+          "title": "AGENTS.md annidati in Cursor",
+          "tool": "Cursor",
+          "body": "Oltre alle regole .mdc, puoi creare file AGENTS.md in sottocartelle del progetto. Cursor li scopre automaticamente e applica le istruzioni al contesto della directory corrispondente. Un AGENTS.md in src/api/ fornisce regole specifiche per quella area senza inquinare il resto del repository.",
+          "source": "Cursor Docs — Rules (cursor.com/docs/context/rules)"
+        },
+        {
+          "id": "rules-grok-agents-discovery",
+          "title": "Scoperta automatica di AGENTS.md in Grok",
+          "tool": "Grok",
+          "body": "Grok Build cerca file AGENTS.md risalendo dall directory di lavoro verso la root del progetto. Ogni file trovato viene caricato come contesto persistente per la sessione. Scrivi istruzioni chiare: stack tecnologico, convenzioni di naming, comandi di build e test, e vincoli architetturali che l'agente deve rispettare.",
+          "source": "Grok Build — 12-project-rules.md"
+        },
+        {
+          "id": "rules-precedence",
+          "title": "Precedenza delle regole più profonde",
+          "tool": "Entrambi",
+          "body": "Quando più file AGENTS.md o regole .mdc si sovrappongono, vince la regola più specifica: quella nel percorso più profondo rispetto al file su cui stai lavorando. Un AGENTS.md in frontend/components/ ha precedenza su quello in frontend/ e su quello nella root. Usa questa gerarchia per regole generali in alto e regole specifiche in basso.",
+          "source": "Grok Build — 12-project-rules.md"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "nav": "Sessioni",
+      "title": "Sessioni — Gestire conversazioni e stato",
+      "techniques": [
+        {
+          "id": "sessions-grok-new",
+          "title": "Iniziare una sessione pulita con /new",
+          "tool": "Grok",
+          "body": "Il comando /new avvia una conversazione completamente nuova, senza il contesto accumulato della sessione precedente. Usalo quando cambi task, passi a un modulo diverso del progetto o noti che il contesto precedente confonde le risposte dell'agente. Ricorda che /new non cancella file modificati: solo la cronologia conversazionale.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "sessions-grok-compact",
+          "title": "Comprimere il contesto con /compact",
+          "tool": "Grok",
+          "body": "/compact riassume la conversazione corrente in un formato più denso, liberando spazio nel contesto senza perdere le decisioni chiave. Utile nelle sessioni lunghe dove hai già definito architettura e requisiti ma il buffer conversazionale si avvicina al limite. Dopo /compact, verifica che i punti critici siano ancora presenti nel riassunto.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "sessions-grok-resume",
+          "title": "Riprendere sessioni precedenti con /resume",
+          "tool": "Grok",
+          "body": "/resume elenca le sessioni salvate e permette di continuare da dove avevi interrotto. Ogni sessione conserva il contesto conversazionale e lo stato del lavoro. Prima di /resume, assicurati che i file sul disco riflettano lo stato atteso: se hai modificato file manualmente fuori da Grok, potrebbero esserci discrepanze.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "sessions-cursor-checkpoints",
+          "title": "Checkpoint Cursor rispetto a Git",
+          "tool": "Cursor",
+          "body": "Cursor crea checkpoint automatici durante le sessioni Agent, permettendo di ripristinare lo stato precedente alle modifiche dell'agente. I checkpoint sono locali alla sessione e non sostituiscono Git: non hanno commit message, branch o storico condiviso. Per modifiche importanti, fai comunque commit Git regolari come backup permanente e per il lavoro in team.",
+          "source": "Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)"
+        }
+      ]
+    },
+    {
+      "id": "cursor-agent",
+      "nav": "Agent Cursor",
+      "title": "Agent Cursor — Interazione e contesto",
+      "techniques": [
+        {
+          "id": "cursor-agent-cmd-i",
+          "title": "Aprire Agent con Cmd+I (Ctrl+I)",
+          "tool": "Cursor",
+          "body": "Cmd+I (Ctrl+I su Windows/Linux) apre il pannello Agent di Cursor. Da qui puoi descrivere task in linguaggio naturale, allegare contesto con @ e seguire l'esecuzione in tempo reale. Agent può leggere file, modificarli, eseguire comandi nel terminale e cercare nel codebase. È la modalità principale per task che richiedono azioni multi-step.",
+          "source": "Cursor Docs — Agent (cursor.com/docs/agent/overview)"
+        },
+        {
+          "id": "cursor-agent-at-files",
+          "title": "Riferire file con @",
+          "tool": "Cursor",
+          "body": "Nel prompt di Agent, usa @ seguito dal nome del file, cartella o simbolo per includerlo esplicitamente nel contesto. @src/auth/login.ts aggiunge quel file; @src/components/ include l'intera cartella. Il contesto esplicito è più affidabile della sola ricerca semantica: indica all'agente esattamente quali file sono rilevanti per il task.",
+          "source": "Cursor Docs — @ Mentions (cursor.com/docs/context/mentions)"
+        },
+        {
+          "id": "cursor-agent-queue",
+          "title": "Coda messaggi: Enter vs Cmd+Enter",
+          "tool": "Cursor",
+          "body": "Mentre Agent sta lavorando, puoi accodare istruzioni aggiuntive. Enter invia un messaggio che viene eseguito subito dopo il passo corrente, potenzialmente interrompendo il flusso pianificato. Cmd+Enter (Ctrl+Enter) accoda il messaggio senza interrompere: verrà processato al termine del task in corso. Usa Cmd+Enter per note e correzioni non urgenti.",
+          "source": "Cursor Docs — Agent (cursor.com/docs/agent/overview)"
+        },
+        {
+          "id": "cursor-agent-semantic-search",
+          "title": "Ricerca semantica nel codebase",
+          "tool": "Cursor",
+          "body": "Cursor Agent usa indicizzazione semantica per trovare codice rilevante anche senza corrispondenza testuale esatta. Puoi chiedere 'dove viene validato l'input utente?' e l'agente cercherà per significato, non solo per keyword. Per risultati migliori, combina ricerca semantica con @ espliciti sui file che già conosci.",
+          "source": "Cursor Docs — Semantic Search (cursor.com/docs/context/semantic-search)"
+        }
+      ]
+    },
+    {
+      "id": "grok-cmd",
+      "nav": "Comandi Grok",
+      "title": "Comandi Grok — Controllo della sessione",
+      "techniques": [
+        {
+          "id": "grok-cmd-context",
+          "title": "Ispezionare il contesto con /context",
+          "tool": "Grok",
+          "body": "/context mostra quali file, regole e skill sono attualmente caricati nella sessione, con una stima dell'utilizzo del contesto. Usalo quando le risposte sembrano ignori parti del progetto o quando vuoi capire perché un file non viene considerato. Se il contesto è saturo, valuta /compact o /new per liberare spazio.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "grok-cmd-fork",
+          "title": "Esplorare alternative con /fork",
+          "tool": "Grok",
+          "body": "/fork crea una copia della sessione corrente a partire dal punto attuale, preservando il contesto ma permettendo di esplorare un approccio diverso senza perdere il filo originale. Utile per confrontare due soluzioni architetturali: fork, prova l'alternativa, poi torna alla sessione originale se non convince.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "grok-cmd-rewind",
+          "title": "Annullare modifiche con /rewind",
+          "tool": "Grok",
+          "body": "/rewind riporta i file del workspace allo stato precedente a una specifica azione dell'agente. A differenza di /compact che comprime la conversazione, /rewind annulla concretamente le modifiche su disco. Usalo quando l'agente ha applicato cambiamenti indesiderati e preferisci ripartire da un punto noto piuttosto che correggere manualmente.",
+          "source": "Grok Build — 04-slash-commands.md"
+        },
+        {
+          "id": "grok-cmd-model-effort",
+          "title": "Scegliere modello e sforzo con /model e /effort",
+          "tool": "Grok",
+          "body": "/model permette di cambiare il modello LLM attivo per la sessione. /effort regola il livello di ragionamento (basso, medio, alto): sforzo alto produce analisi più approfondite ma consuma più contesto e tempo. Per refactoring complessi usa sforzo alto; per modifiche meccaniche e ripetitive, sforzo basso è sufficiente e più veloce.",
+          "source": "Grok Build — 04-slash-commands.md"
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "nav": "Skills",
+      "title": "Skills — Competenze riutilizzabili",
+      "techniques": [
+        {
+          "id": "skills-skill-md",
+          "title": "Struttura di un file SKILL.md",
+          "tool": "Grok",
+          "body": "Uno skill è definito da un file SKILL.md con frontmatter YAML (nome, descrizione, scope) e corpo Markdown con istruzioni operative. Lo skill descrive un workflow completo: quando usarlo, quali passi seguire, quali strumenti invocare. Gli skill vivono in .grok/skills/ a livello progetto o utente e vengono caricati automaticamente se nel scope corretto.",
+          "source": "Grok Build — 08-skills.md"
+        },
+        {
+          "id": "skills-scopes",
+          "title": "Scope degli skill: user, project, workspace",
+          "tool": "Grok",
+          "body": "Gli skill hanno tre livelli di scope. User: disponibili in tutti i progetti dell'utente. Project: limitati al repository corrente. Workspace: limitati a una sottocartella specifica. Definisci lo scope nel frontmatter di SKILL.md. Uno skill per il deploy va a livello project; uno per formattare commit message può essere user.",
+          "source": "Grok Build — 08-skills.md"
+        },
+        {
+          "id": "skills-create-skill",
+          "title": "Creare skill con /create-skill",
+          "tool": "Grok",
+          "body": "/create-skill avvia un flusso guidato per generare un nuovo SKILL.md partendo da una descrizione in linguaggio naturale. Descrivi il workflow che vuoi automatizzare: l'agente propone struttura, passi e metadati. Rivedi il risultato, aggiusta le istruzioni e salva. Gli skill creati sono invocabili nelle sessioni successive.",
+          "source": "Grok Build — 08-skills.md"
+        },
+        {
+          "id": "skills-user-invocable",
+          "title": "Skill invocabili dall'utente",
+          "tool": "Grok",
+          "body": "Gli skill con flag user-invocable: true nel frontmatter possono essere chiamati direttamente dall'utente con il loro nome, come un comando slash. Gli skill non invocabili vengono usati solo dall'agente quando riconosce che il contesto corrisponde alla descrizione dello skill. Usa user-invocable per workflow che lanci tu esplicitamente.",
+          "source": "Grok Build — 08-skills.md"
+        }
+      ]
+    },
+    {
+      "id": "subagents",
+      "nav": "Subagent",
+      "title": "Subagent — Delega e parallelismo",
+      "techniques": [
+        {
+          "id": "subagents-explore-plan",
+          "title": "Tipi explore e plan",
+          "tool": "Grok",
+          "body": "Grok supporta subagent specializzati per tipo di task. Explore: navigano il codebase, raccolgono informazioni e producono report senza modificare file. Plan: analizzano requisiti e generano piani strutturati. L'agente principale delega a questi subagent quando serve esplorazione ampia o pianificazione senza contaminare il contesto della sessione principale.",
+          "source": "Grok Build — 16-subagents.md"
+        },
+        {
+          "id": "subagents-capability-modes",
+          "title": "Modalità di capability",
+          "tool": "Grok",
+          "body": "Ogni subagent opera in una capability mode che limita le azioni permesse: read-only per esplorazione, write per implementazione, shell per esecuzione comandi. Definire capability ristrette evita che un subagent di esplorazione modifichi file per errore. L'agente principale specifica la capability in base al tipo di delega.",
+          "source": "Grok Build — 16-subagents.md"
+        },
+        {
+          "id": "subagents-worktree",
+          "title": "Isolamento con worktree",
+          "tool": "Grok",
+          "body": "I subagent possono operare in un git worktree separato, isolando le modifiche dal branch principale finché non vengono integrate. Questo permette di eseguire task in parallelo senza conflitti sui file. Al termine, le modifiche del worktree vengono revisionate e mergeate. Utile per feature indipendenti o sperimentazioni che non devono bloccare il lavoro principale.",
+          "source": "Grok Build — 16-subagents.md"
+        },
+        {
+          "id": "subagents-resume-from",
+          "title": "Riprendere subagent con resume_from",
+          "tool": "Grok",
+          "body": "Se un subagent viene interrotto o fallisce, il parametro resume_from permette di riprendere l'esecuzione dal punto di interruzione invece di ricominciare da zero. Il subagent ripristina il proprio contesto interno e continua il task delegato. Riduce il costo di fallimenti parziali su esplorazioni lunghe o implementazioni multi-step.",
+          "source": "Grok Build — 16-subagents.md"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "nav": "Memoria",
+      "title": "Memoria — Contesto persistente tra sessioni",
+      "techniques": [
+        {
+          "id": "memory-grok-experimental",
+          "title": "Memoria sperimentale di Grok",
+          "tool": "Grok",
+          "body": "Grok offre una funzione di memoria sperimentale che conserva informazioni tra sessioni diverse: preferenze, decisioni architetturali, fatti sul progetto. La memoria è opt-in e in evoluzione. Non sostituisce AGENTS.md o gli skill: è un complemento per dettagli che emergono durante il lavoro e che vuoi ritrovare nelle sessioni future.",
+          "source": "Grok Build — 13-memory.md"
+        },
+        {
+          "id": "memory-remember-flush",
+          "title": "Salvare e cancellare con /remember e /flush",
+          "tool": "Grok",
+          "body": "/remember salva esplicitamente un'informazione nella memoria persistente di Grok. Esempio: '/remember Il progetto usa PostgreSQL 16, non MySQL'. /flush cancella tutta la memoria accumulata. Usa /remember per decisioni stabili; evita di memorizzare stato temporaneo che cambia spesso. Usa /flush quando cambi progetto o la memoria contiene informazioni obsolete.",
+          "source": "Grok Build — 13-memory.md"
+        },
+        {
+          "id": "memory-cursor-rules-persistent",
+          "title": "Regole Cursor come contesto persistente",
+          "tool": "Cursor",
+          "body": "In Cursor, le regole .mdc e i file AGENTS.md fungono da memoria strutturata e versionabile nel repository. A differenza della memoria conversazionale di Grok, le regole Cursor sono file di testo sotto Git: tracciabili, revisionabili dal team e condivisibili. Per informazioni che devono valere per tutti, preferisci regole nel repo piuttosto che memoria individuale.",
+          "source": "Cursor Docs — Rules (cursor.com/docs/context/rules)"
+        },
+        {
+          "id": "memory-when-not-use",
+          "title": "Quando non usare la memoria automatica",
+          "tool": "Entrambi",
+          "body": "Evita di affidarti alla memoria per informazioni che cambiano frequentemente: versioni di dipendenze, branch attivo, stato di una PR. Questi dati diventano obsoleti rapidamente e possono indurre l'agente in errore. Per informazioni volatili, referenzia file di configurazione aggiornati (package.json, .env.example) o istruisci l'agente a verificare lo stato corrente.",
+          "source": "Grok Build — 13-memory.md"
+        }
+      ]
+    },
+    {
+      "id": "extensions",
+      "nav": "MCP",
+      "title": "MCP e estensioni — Ampliare le capacità",
+      "techniques": [
+        {
+          "id": "extensions-grok-mcps",
+          "title": "Gestire server MCP con /mcps",
+          "tool": "Grok",
+          "body": "/mcps elenca i server MCP (Model Context Protocol) configurati e il loro stato. MCP permette a Grok di interagire con strumenti esterni: database, API, browser, sistemi di ticketing. Ogni server espone tool che l'agente può invocare durante l'esecuzione. Verifica che i server necessari siano attivi prima di task che dipendono da integrazioni esterne.",
+          "source": "Grok Build — 07-mcp-servers.md"
+        },
+        {
+          "id": "extensions-grok-hooks",
+          "title": "Automazioni con /hooks",
+          "tool": "Grok",
+          "body": "/hooks gestisce hook che si attivano su eventi specifici: prima di una modifica file, dopo un commit, all'avvio di sessione. Gli hook eseguono script o comandi definiti dall'utente. Esempio: un hook pre-edit che esegue il linter, o un hook post-commit che aggiorna la documentazione. Automatizza controlli ripetitivi senza ricordarli a ogni sessione.",
+          "source": "Grok Build — 10-hooks.md"
+        },
+        {
+          "id": "extensions-grok-plugins",
+          "title": "Estendere con /plugins",
+          "tool": "Grok",
+          "body": "/plugins mostra i plugin installati che aggiungono comandi, skill o integrazioni a Grok Build. I plugin possono fornire workflow predefiniti per framework specifici, connettori a servizi cloud o template di progetto. Installa solo plugin da fonti attendibili e verifica cosa accedono nel tuo filesystem e nella rete.",
+          "source": "Grok Build — 09-plugins.md"
+        },
+        {
+          "id": "extensions-cursor-team-rules",
+          "title": "Regole di team in Cursor",
+          "tool": "Cursor",
+          "body": "Cursor supporta regole a livello team, distribuite dall'amministratore dell'organizzazione a tutti i membri. Le team rules si combinano con le regole personali e di progetto, con precedenza definita dalla documentazione. Per team che usano Cursor, centralizza convenzioni condivise (stile, sicurezza, review) nelle team rules anziché duplicarle in ogni repository.",
+          "source": "Cursor Docs — Team Rules (cursor.com/docs/context/rules)"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "nav": "Workflow",
+      "title": "Workflow — Flussi di lavoro efficaci",
+      "techniques": [
+        {
+          "id": "workflow-incremental",
+          "title": "Task incrementali e verificabili",
+          "tool": "Entrambi",
+          "body": "Suddividi lavori grandi in step piccoli, ognuno con un risultato verificabile. Invece di 'implementa l'autenticazione', chiedi prima il modello dati, poi l'endpoint di login, poi i test. Ogni step produce un diff revisionabile. Se uno step fallisce, il costo di correzione è minimo rispetto a un'implementazione monolitica da rifare.",
+          "source": "Cursor Docs — Best Practices (cursor.com/docs/agent/overview)"
+        },
+        {
+          "id": "workflow-reference-files",
+          "title": "Fornire file di riferimento",
+          "tool": "Entrambi",
+          "body": "Quando chiedi di seguire un pattern esistente, indica esplicitamente il file modello. 'Implementa UserService seguendo lo stesso pattern di OrderService in src/services/order.ts'. L'agente analizza il file di riferimento e replica struttura, naming e convenzioni. Senza riferimento esplicito, l'agente potrebbe inventare un pattern incoerente con il codebase.",
+          "source": "Cursor Docs — @ Mentions (cursor.com/docs/context/mentions)"
+        },
+        {
+          "id": "workflow-full-errors",
+          "title": "Incollare errori completi",
+          "tool": "Entrambi",
+          "body": "Quando chiedi di risolvere un errore, incolla l'output completo: stack trace, messaggio, file e riga. Non parafrasare 'c'è un errore di tipo nel file X'. L'agente ha bisogno del contesto esatto per diagnosticare: messaggi troncati portano a fix sbagliati o a tentativi multipli inutili. Includi anche il comando che ha generato l'errore.",
+          "source": "Cursor Docs — Best Practices (cursor.com/docs/agent/overview)"
+        },
+        {
+          "id": "workflow-diff-review",
+          "title": "Revisionare ogni diff prima di accettare",
+          "tool": "Entrambi",
+          "body": "Non accettare modifiche in blocco senza leggere il diff. Controlla: file modificati corretti, nessuna rimozione accidentale, nessun segreto hardcoded, logica coerente con il task. In Cursor, usa la vista diff integrata. In Grok, richiedi un riepilogo delle modifiche se il diff è troppo esteso. La revisione umana resta l'ultimo gate di qualità.",
+          "source": "Cursor Docs — Agent (cursor.com/docs/agent/overview)"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "nav": "Verifica",
+      "title": "Verifica — Validare il lavoro dell'agente",
+      "techniques": [
+        {
+          "id": "verify-tests",
+          "title": "Eseguire test dopo ogni modifica",
+          "tool": "Entrambi",
+          "body": "Dopo che l'agente modifica codice, chiedi esplicitamente di eseguire i test pertinenti. 'Esegui i test di src/auth/ e verifica che passino'. Non assumere che l'agente testi automaticamente: specifica quali test lanciare. Se i test falliscono, incolla l'output completo e chiedi la correzione. Il ciclo modifica-test-correzione è il controllo qualità fondamentale.",
+          "source": "Cursor Docs — Agent (cursor.com/docs/agent/overview)"
+        },
+        {
+          "id": "verify-git-checkpoint",
+          "title": "Commit Git come checkpoint",
+          "tool": "Entrambi",
+          "body": "Prima di task rischiosi o sperimentali, crea un commit Git con lo stato funzionante corrente. Se l'agente introduce regressioni, puoi tornare indietro con git checkout o git revert. I checkpoint di Cursor sono utili per la sessione, ma Git è l'unico checkpoint permanente e condivisibile. Abitua l'agente a lavorare su branch dedicati per feature complesse.",
+          "source": "Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)"
+        },
+        {
+          "id": "verify-check-work-skill",
+          "title": "Skill check-work per verifica strutturata",
+          "tool": "Grok",
+          "body": "Grok include lo skill check-work che esegue una verifica strutturata del lavoro svolto: lint, test, build, coerenza con le regole del progetto. Invocalo con il nome dello skill al termine di un task. Produce un report con problemi trovati e suggerimenti. Non sostituisce la review umana, ma cattura errori meccanici che potresti saltare.",
+          "source": "Grok Build — 08-skills.md"
+        },
+        {
+          "id": "verify-restore-checkpoint",
+          "title": "Ripristinare checkpoint Cursor",
+          "tool": "Cursor",
+          "body": "Se le modifiche dell'agente peggiorano la situazione, usa il ripristino checkpoint nella timeline della sessione Agent. Ogni checkpoint corrisponde a uno stato precedente dei file modificati dall'agente. Seleziona il punto desiderato e ripristina. Per modifiche già committate su Git, usa invece git log e git revert. I checkpoint Cursor non coprono modifiche manuali tue.",
+          "source": "Cursor Docs — Checkpoints (cursor.com/docs/agent/checkpoints)"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "nav": "Team",
+      "title": "Team multi-agente — Coordinamento e parallelismo",
+      "techniques": [
+        {
+          "id": "team-agents-md-coordination",
+          "title": "Coordinamento tramite AGENTS.md",
+          "tool": "Entrambi",
+          "body": "In progetti con più persone (o più agenti), usa AGENTS.md nella root per definire ruoli, convenzioni e confini tra moduli. Specifica quali cartelle sono di competenza di quale area, quali comandi usare per build e test, e come gestire conflitti. Un AGENTS.md chiaro riduce il rischio che agenti diversi applichino convenzioni contraddittorie sullo stesso codice.",
+          "source": "Grok Build — 12-project-rules.md"
+        },
+        {
+          "id": "team-parallel-sessions",
+          "title": "Sessioni parallele su aree diverse",
+          "tool": "Entrambi",
+          "body": "Puoi aprire sessioni separate su moduli indipendenti del progetto: una su frontend, una su backend, una su infrastruttura. Ogni sessione ha il proprio contesto e AGENTS.md locale. Attenzione ai file condivisi (tipi, schema DB, API contract): modificarli in parallelo genera conflitti. Coordina le modifiche ai confini tra moduli in sequenza, non in parallelo.",
+          "source": "Grok Build — 16-subagents.md"
+        },
+        {
+          "id": "team-grok-tasks-pane",
+          "title": "Pannello task con Ctrl+B in Grok",
+          "tool": "Grok",
+          "body": "Ctrl+B apre il pannello task di Grok Build, che mostra i task delegati a subagent e il loro stato di avanzamento. Monitora task in esecuzione, verifica quali sono completati e quali bloccati. Il pannello task è il punto di controllo centrale quando hai più subagent attivi contemporaneamente su parti diverse del progetto.",
+          "source": "Grok Build — 16-subagents.md"
+        },
+        {
+          "id": "team-scoped-folders",
+          "title": "Cartelle con scope dedicato",
+          "tool": "Entrambi",
+          "body": "Organizza il repository con cartelle che hanno AGENTS.md e regole proprie: frontend/AGENTS.md, backend/AGENTS.md, infra/AGENTS.md. Quando un agente lavora in una cartella, eredita le regole più specifiche. Questo permette a team diversi (o agenti diversi) di operare con convenzioni appropriate al loro dominio senza interferenze.",
+          "source": "Grok Build — 12-project-rules.md"
+        }
+      ]
+    }
+  ]
+}
